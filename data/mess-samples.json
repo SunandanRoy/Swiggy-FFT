@@ -1,0 +1,12 @@
+[
+  {
+    "id": "veg",
+    "label": "Veg mess",
+    "text": "Mon breakfast: poha\nMon lunch: dal, rice, roti x3, mixed veg\nMon dinner: rajma, rice, roti x2\nTue breakfast: idli, sambar\nTue lunch: chole, rice, roti x3\nTue dinner: dal, roti x3, mixed veg\nWed breakfast: upma\nWed lunch: dal, rice, roti x3, curd\nWed dinner: paneer sabzi, roti x3\nThu breakfast: poha\nThu lunch: rajma, rice x2, mixed veg\nThu dinner: dal, rice, roti x2\nFri breakfast: idli, sambar\nFri lunch: dal, rice, roti x2, curd\nFri dinner: chole, roti x3, mixed veg"
+  },
+  {
+    "id": "mixed",
+    "label": "Egg and chicken mess",
+    "text": "Mon breakfast: poha\nMon lunch: dal, rice, roti x3, mixed veg\nMon dinner: egg curry, rice, roti x2\nTue breakfast: idli, sambar\nTue lunch: rajma, rice, roti x2\nTue dinner: dal, roti x3, mixed veg\nWed breakfast: upma\nWed lunch: dal, rice, roti x2, curd\nWed dinner: chicken curry, rice, roti x2\nThu breakfast: poha\nThu lunch: chole, rice, roti x2\nThu dinner: dal, rice, mixed veg\nFri breakfast: idli, sambar\nFri lunch: dal, rice, roti x3\nFri dinner: egg curry, roti x2"
+  }
+]

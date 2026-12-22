@@ -1,0 +1,208 @@
+{
+  "capturedAt": null,
+  "items": [
+    {
+      "id": "eggs-6",
+      "name": "Eggs, pack of 6",
+      "vertical": "instamart",
+      "price": 60,
+      "serving": "1 egg",
+      "servingsPerPack": 6,
+      "proteinLow": 5.5,
+      "proteinMid": 6,
+      "maxPerDay": 3,
+      "shelfLifeDays": 7,
+      "fridgeLifeDays": 14,
+      "needs": [
+        "kettle",
+        "induction",
+        "microwave"
+      ],
+      "diet": "egg",
+      "allergens": [
+        "egg"
+      ],
+      "source": "estimate",
+      "verified": false,
+      "note": "Never microwave an egg in its shell: crack it into a bowl first."
+    },
+    {
+      "id": "roasted-chana-200",
+      "name": "Roasted chana 200 g",
+      "vertical": "instamart",
+      "price": 60,
+      "serving": "30 g",
+      "servingsPerPack": 6,
+      "proteinLow": 5,
+      "proteinMid": 6,
+      "maxPerDay": 2,
+      "shelfLifeDays": 30,
+      "needs": [],
+      "diet": "veg",
+      "allergens": [],
+      "source": "estimate",
+      "verified": false
+    },
+    {
+      "id": "peanuts-200",
+      "name": "Peanuts 200 g",
+      "vertical": "instamart",
+      "price": 70,
+      "serving": "30 g",
+      "servingsPerPack": 6,
+      "proteinLow": 7,
+      "proteinMid": 7.5,
+      "maxPerDay": 1,
+      "shelfLifeDays": 30,
+      "needs": [],
+      "diet": "veg",
+      "allergens": [
+        "peanut"
+      ],
+      "source": "estimate",
+      "verified": false
+    },
+    {
+      "id": "curd-400",
+      "name": "Curd 400 g",
+      "vertical": "instamart",
+      "price": 45,
+      "serving": "200 g",
+      "servingsPerPack": 2,
+      "proteinLow": 6,
+      "proteinMid": 7,
+      "maxPerDay": 2,
+      "shelfLifeDays": 2,
+      "fridgeLifeDays": 5,
+      "needs": [],
+      "diet": "veg",
+      "allergens": [
+        "milk"
+      ],
+      "source": "estimate",
+      "verified": false
+    },
+    {
+      "id": "toned-milk-500",
+      "name": "Toned milk 500 ml",
+      "vertical": "instamart",
+      "price": 30,
+      "serving": "250 ml",
+      "servingsPerPack": 2,
+      "proteinLow": 7,
+      "proteinMid": 7.5,
+      "maxPerDay": 2,
+      "shelfLifeDays": 2,
+      "fridgeLifeDays": 3,
+      "needs": [],
+      "diet": "veg",
+      "allergens": [
+        "milk"
+      ],
+      "source": "estimate",
+      "verified": false
+    },
+    {
+      "id": "paneer-200",
+      "name": "Paneer 200 g",
+      "vertical": "instamart",
+      "price": 95,
+      "serving": "100 g",
+      "servingsPerPack": 2,
+      "proteinLow": 14,
+      "proteinMid": 18,
+      "maxPerDay": 1,
+      "shelfLifeDays": 2,
+      "fridgeLifeDays": 4,
+      "needs": [],
+      "diet": "veg",
+      "allergens": [
+        "milk"
+      ],
+      "source": "estimate",
+      "verified": false
+    },
+    {
+      "id": "soya-chunks-200",
+      "name": "Soya chunks 200 g",
+      "vertical": "instamart",
+      "price": 55,
+      "serving": "30 g",
+      "servingsPerPack": 6,
+      "proteinLow": 14,
+      "proteinMid": 15,
+      "maxPerDay": 1,
+      "shelfLifeDays": 30,
+      "needs": [
+        "kettle",
+        "induction",
+        "microwave"
+      ],
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "source": "estimate",
+      "verified": false
+    },
+    {
+      "id": "oats-400",
+      "name": "Oats 400 g",
+      "vertical": "instamart",
+      "price": 90,
+      "serving": "40 g",
+      "servingsPerPack": 10,
+      "proteinLow": 4.5,
+      "proteinMid": 5,
+      "maxPerDay": 1,
+      "shelfLifeDays": 30,
+      "needs": [
+        "kettle",
+        "induction",
+        "microwave"
+      ],
+      "diet": "veg",
+      "allergens": [
+        "gluten"
+      ],
+      "source": "estimate",
+      "verified": false
+    },
+    {
+      "id": "peanut-butter-340",
+      "name": "Peanut butter 340 g",
+      "vertical": "instamart",
+      "price": 180,
+      "serving": "30 g",
+      "servingsPerPack": 11,
+      "proteinLow": 7,
+      "proteinMid": 7.5,
+      "maxPerDay": 1,
+      "shelfLifeDays": 30,
+      "needs": [],
+      "diet": "veg",
+      "allergens": [
+        "peanut"
+      ],
+      "source": "estimate",
+      "verified": false
+    },
+    {
+      "id": "sattu-500",
+      "name": "Sattu 500 g",
+      "vertical": "instamart",
+      "price": 90,
+      "serving": "30 g",
+      "servingsPerPack": 16,
+      "proteinLow": 6,
+      "proteinMid": 6.5,
+      "maxPerDay": 2,
+      "shelfLifeDays": 30,
+      "needs": [],
+      "diet": "veg",
+      "allergens": [],
+      "source": "estimate",
+      "verified": false
+    }
+  ]
+}

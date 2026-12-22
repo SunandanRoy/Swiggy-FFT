@@ -1,0 +1,146 @@
+[
+  {
+    "name": "dal",
+    "unit": "katori",
+    "aliases": [
+      "dal katori",
+      "dal fry",
+      "dal tadka",
+      "yellow dal",
+      "daal"
+    ],
+    "proteinLow": 5,
+    "proteinMid": 6.5
+  },
+  {
+    "name": "rajma",
+    "unit": "katori",
+    "aliases": [
+      "rajma katori",
+      "rajma masala"
+    ],
+    "proteinLow": 6,
+    "proteinMid": 7
+  },
+  {
+    "name": "chole",
+    "unit": "katori",
+    "aliases": [
+      "chole katori",
+      "chana masala",
+      "chhole"
+    ],
+    "proteinLow": 6,
+    "proteinMid": 7.5
+  },
+  {
+    "name": "paneer sabzi",
+    "unit": "katori",
+    "aliases": [
+      "paneer",
+      "paneer curry",
+      "matar paneer",
+      "paneer butter masala"
+    ],
+    "proteinLow": 7,
+    "proteinMid": 9
+  },
+  {
+    "name": "roti",
+    "unit": "1 piece",
+    "aliases": [
+      "chapati",
+      "chapathi",
+      "phulka"
+    ],
+    "proteinLow": 2.5,
+    "proteinMid": 3
+  },
+  {
+    "name": "rice",
+    "unit": "cup",
+    "aliases": [
+      "rice cup",
+      "plain rice",
+      "steamed rice"
+    ],
+    "proteinLow": 3,
+    "proteinMid": 3.5
+  },
+  {
+    "name": "curd",
+    "unit": "katori",
+    "aliases": [
+      "curd katori",
+      "dahi"
+    ],
+    "proteinLow": 3,
+    "proteinMid": 4
+  },
+  {
+    "name": "egg curry",
+    "unit": "2 eggs",
+    "aliases": [
+      "anda curry"
+    ],
+    "proteinLow": 10,
+    "proteinMid": 12
+  },
+  {
+    "name": "chicken curry",
+    "unit": "serving",
+    "aliases": [
+      "chicken"
+    ],
+    "proteinLow": 15,
+    "proteinMid": 19
+  },
+  {
+    "name": "idli",
+    "unit": "2 pieces",
+    "aliases": [
+      "idly"
+    ],
+    "proteinLow": 3,
+    "proteinMid": 4
+  },
+  {
+    "name": "poha",
+    "unit": "plate",
+    "aliases": [
+      "poha plate"
+    ],
+    "proteinLow": 3,
+    "proteinMid": 4
+  },
+  {
+    "name": "upma",
+    "unit": "plate",
+    "aliases": [
+      "upma plate"
+    ],
+    "proteinLow": 3,
+    "proteinMid": 4
+  },
+  {
+    "name": "sambar",
+    "unit": "katori",
+    "aliases": [
+      "sambar katori",
+      "sambhar"
+    ],
+    "proteinLow": 3,
+    "proteinMid": 3.5
+  },
+  {
+    "name": "mixed veg",
+    "unit": "katori",
+    "aliases": [
+      "mix veg",
+      "veg sabzi",
+      "sabzi"
+    ],
+    "proteinLow": 2,
+    "proteinMid": 3
+  }
+]
