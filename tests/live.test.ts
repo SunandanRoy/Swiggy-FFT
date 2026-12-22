@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readToolData, redact, shapeOf } from '@/lib/swiggy/protocol';
 import { cartIsOurs, foodCartIsOurs, foodCartState, image, toFoodBill, unavailableDishes, instamartCartState, matchProduct, parsePack, parseRupees, toAddresses, toLiveBill, unavailableItems } from '@/lib/swiggy/live';
-import { appOrigin, authorizeUrl, pkce } from '@/lib/swiggy/oauth';
+import { appOrigin, hostedAt, authorizeUrl, pkce } from '@/lib/swiggy/oauth';
 import { CATALOG } from '@/lib/swiggy/adapters';
 
 // Shapes follow the output schemas in Swiggy's docs. Names, ids and prices are test values.
@@ -111,6 +111,11 @@ describe('privacy and protocol', () => {
   it('runs live on localhost unless given an HTTPS address', () => {
     expect([undefined, '', 'https://my-app.vercel.app/'].map(appOrigin)).toEqual(['http://localhost:3000', 'http://localhost:3000', 'https://my-app.vercel.app']);
     expect(() => appOrigin('http://my-app.vercel.app')).toThrow(/https/);
+  });
+  it('finds its own address on Vercel, and lets APP_ORIGIN win', () => {
+    const vercel = { VERCEL_PROJECT_PRODUCTION_URL: 'a.vercel.app', VERCEL_BRANCH_URL: 'a-git-x.vercel.app' };
+    expect([{ ...vercel, VERCEL_ENV: 'production' }, { ...vercel, VERCEL_ENV: 'preview' }, vercel, { ...vercel, VERCEL_ENV: 'production', APP_ORIGIN: 'https://b.com' }].map(hostedAt))
+      .toEqual(['https://a.vercel.app', 'https://a-git-x.vercel.app', undefined, 'https://b.com']);
   });
   it('builds an S256 authorize link', () => {
     const { challenge, state } = pkce();

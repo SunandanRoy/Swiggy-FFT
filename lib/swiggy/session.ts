@@ -26,7 +26,7 @@ export function rejectOtherOrigin(req: Request): NextResponse | null {
   const origin = req.headers.get('origin');
   if (req.headers.get('host') === new URL(ORIGIN).host && (origin === null || origin === ORIGIN)) return null;
   return NextResponse.json({
-    error: IS_LOCAL ? 'Live prices are off on this site until Swiggy approves its address. Sample data still works here.' : `Live prices only work at ${ORIGIN}.`,
+    error: IS_LOCAL ? 'Live prices are not set up for this address. Set APP_ORIGIN to it, then redeploy. Sample data still works here.' : `Live prices only work at ${ORIGIN}. Open the app there.`,
   }, { status: 403 });
 }
 

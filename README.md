@@ -2,7 +2,7 @@
 
 Finds the lowest-cost way for a hostel student to close this week's protein gap on Swiggy. It builds one Instamart basket, adds Food orders only on nights where they lower the total, and stops before checkout.
 
-Independent competition prototype, not a Swiggy app. A deployed copy shows sample data only, unless Swiggy approves its address (see below).
+Independent competition prototype, not a Swiggy app. A deployed copy opens with sample data; live data there depends on Swiggy accepting its address (see below).
 
 ## Run
 
@@ -40,14 +40,13 @@ Both modes run the same code (`lib/swiggy/ops.ts`). Simulated mode answers the c
 3. Empty your Instamart cart in the Swiggy app, open the plan, then **Review plan** and **Get exact bill**. Compare the bill with the app and check the cart is empty afterwards.
 4. Check that each "On Instamart: ..." line is the product you expect, and check its label for allergens.
 
-### Live prices on a deployed site
+### Live prices on Vercel
 
-Swiggy only signs people in from `http://localhost` or an HTTPS address on its allowlist.
+The app finds its own Vercel address, so **Connect to Swiggy** starts Swiggy's sign-in there with no settings. Each visitor signs in to their own Swiggy account; tokens stay in that visitor's secure cookies.
 
-1. Ask Swiggy (builders@swiggy.in, or its access form) to allowlist `https://YOUR-SITE/api/auth/callback`, exactly.
-2. After approval, set the environment variable `APP_ORIGIN=https://YOUR-SITE` and redeploy.
+Swiggy decides whether to accept the site. Its docs require HTTPS addresses to be allowlisted, exactly as `https://YOUR-SITE/api/auth/callback`. If sign-in is refused, ask builders@swiggy.in or use its access form. Swiggy also asks that material is not shared publicly without its approval.
 
-Without `APP_ORIGIN`, live mode stays off everywhere except localhost. Swiggy also asks that material is not shared publicly without its approval.
+For a custom domain, set `APP_ORIGIN=https://YOUR-SITE` and redeploy.
 
 ## Before recording
 

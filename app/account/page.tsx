@@ -34,7 +34,7 @@ export default function Account() {
     const result = new URLSearchParams(window.location.search).get('signin');
     if (!result) return;
     window.history.replaceState(null, '', '/account');
-    if (result === 'ok') void connect(); else { setSignIn(true); setMessage('Sign-in didn’t finish. Try again.'); }
+    if (result === 'ok') void connect(); else { setSignIn(true); setMessage(window.location.hostname === 'localhost' ? 'Sign-in didn’t finish. Try again.' : 'Sign-in didn’t finish. Try again. If Swiggy refused, it hasn’t approved this site’s address yet.'); }
   }, [connect]);
   const report = rows?.map((r) => `${r.ok ? 'OK' : 'PROBLEM'} ${r.service}/${r.tool}: ${r.note}\n  ${r.shape}`).join('\n') ?? '';
   return (
