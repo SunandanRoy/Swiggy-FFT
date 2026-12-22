@@ -2,7 +2,7 @@
 
 Finds the lowest-cost way for a hostel student to close this week's protein gap on Swiggy. It builds one Instamart basket, adds Food orders only on nights where they lower the total, and stops before checkout.
 
-Independent competition prototype, not a Swiggy app. Run it on localhost only; do not deploy it.
+Independent competition prototype, not a Swiggy app. A deployed copy shows sample data only, unless Swiggy approves its address (see below).
 
 ## Run
 
@@ -39,6 +39,15 @@ Both modes run the same code (`lib/swiggy/ops.ts`). Simulated mode answers the c
 2. Tap **Run the check**. It tries 11 tools and reports field names only, never your details. Any "Problem" line shows what to fix.
 3. Empty your Instamart cart in the Swiggy app, open the plan, then **Review plan** and **Get exact bill**. Compare the bill with the app and check the cart is empty afterwards.
 4. Check that each "On Instamart: ..." line is the product you expect, and check its label for allergens.
+
+### Live prices on a deployed site
+
+Swiggy only signs people in from `http://localhost` or an HTTPS address on its allowlist.
+
+1. Ask Swiggy (builders@swiggy.in, or its access form) to allowlist `https://YOUR-SITE/api/auth/callback`, exactly.
+2. After approval, set the environment variable `APP_ORIGIN=https://YOUR-SITE` and redeploy.
+
+Without `APP_ORIGIN`, live mode stays off everywhere except localhost. Swiggy also asks that material is not shared publicly without its approval.
 
 ## Before recording
 

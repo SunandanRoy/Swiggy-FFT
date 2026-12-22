@@ -1,10 +1,10 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-import { authorizeUrl, pkce, registerClient } from '@/lib/swiggy/oauth';
-import { COOKIE, cookieOptions, rejectNonLocal } from '@/lib/swiggy/session';
+import { authorizeUrl, ORIGIN, pkce, registerClient } from '@/lib/swiggy/oauth';
+import { COOKIE, cookieOptions, rejectOtherOrigin } from '@/lib/swiggy/session';
 
 export async function GET(req: Request) {
-  const refused = rejectNonLocal(req);
+  const refused = rejectOtherOrigin(req);
   if (refused) return refused;
   try {
     const jar = await cookies();
@@ -15,6 +15,6 @@ export async function GET(req: Request) {
     jar.set(COOKIE.state, state, cookieOptions(600));
     return NextResponse.redirect(authorizeUrl(clientId, challenge, state));
   } catch {
-    return NextResponse.redirect('http://localhost:3000/account?signin=failed');
+    return NextResponse.redirect(`${ORIGIN}/account?signin=failed`);
   }
 }

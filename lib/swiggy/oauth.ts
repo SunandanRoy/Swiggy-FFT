@@ -1,7 +1,17 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 export const SWIGGY = 'https://mcp.swiggy.com';
-export const REDIRECT_URI = 'http://localhost:3000/api/auth/callback';
+const LOCAL = 'http://localhost:3000';
+/** Where live mode may run. Swiggy must allowlist any address other than localhost, and it must be HTTPS. */
+export function appOrigin(value: string | undefined): string {
+  if (!value) return LOCAL;
+  const u = new URL(value);
+  if (u.origin !== LOCAL && u.protocol !== 'https:') throw new Error('APP_ORIGIN must start with https://');
+  return u.origin;
+}
+export const ORIGIN = appOrigin(process.env.APP_ORIGIN);
+export const IS_LOCAL = ORIGIN === LOCAL;
+export const REDIRECT_URI = `${ORIGIN}/api/auth/callback`;
 export interface Tokens { accessToken: string; refreshToken: string | null; expiresIn: number }
 
 export function pkce() {
@@ -21,7 +31,7 @@ async function postJson(path: string, body: Record<string, unknown>): Promise<Re
 /** Dynamic client registration (RFC 7591) as a public client: PKCE, no secret. */
 export async function registerClient(): Promise<string> {
   const r = await postJson('/auth/register', {
-    client_name: 'MacroCFO (local prototype)', redirect_uris: [REDIRECT_URI],
+    client_name: 'MacroCFO (prototype)', redirect_uris: [REDIRECT_URI],
     grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'], token_endpoint_auth_method: 'none',
   });
   if (typeof r.client_id !== 'string') throw new Error('Swiggy did not return a client id.');
