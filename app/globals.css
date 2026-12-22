@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@theme {
+  --color-ink: #02060c;
+  --color-muted: #5b5f66;
+  --color-paper: #f0f0f5;
+  --color-rule: #e2e2e7;
+  --color-accent: #ff5200;
+  --color-accent-ink: #c23e00;
+  --color-tint: #fff1ea;
+  --color-ok: #128054;
+  --color-warn: #8a4b00;
+  --color-bad: #b8231b;
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+}
+body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
+button, select, label, summary { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+@layer components {
+  .card { @apply rounded-2xl bg-white p-4; }
+  .field { @apply h-12 w-full rounded-xl border border-rule bg-white px-3 text-base; }
+  .btn { @apply flex h-13 w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-extrabold text-white disabled:bg-rule disabled:text-muted; }
+  .btn-quiet { @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-rule bg-white px-4 text-sm font-bold disabled:text-muted; }
+  .h1 { @apply text-2xl font-extrabold tracking-tight; }
+  .h2 { @apply text-lg font-extrabold tracking-tight; }
+  .rail { @apply -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]; }
+}

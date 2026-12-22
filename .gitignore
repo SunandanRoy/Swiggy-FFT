@@ -1,0 +1,13 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+# tokens and captures can hold addresses and phone numbers
+*.token
+tokens*.json
+captures/
+recordings/
+*.mp4
+*.mov
+.DS_Store

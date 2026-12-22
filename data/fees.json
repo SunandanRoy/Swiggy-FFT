@@ -1,0 +1,40 @@
+{
+  "capturedAt": null,
+  "_note": "PLACEHOLDERS, not Swiggy fees. Replace each entry with the lines of one real cart and the item total it was seen at. Add one entry per observed cart.",
+  "instamart": [
+    {
+      "observedAtItemTotal": 150,
+      "fees": [
+        {
+          "label": "Delivery",
+          "amount": 20
+        },
+        {
+          "label": "Handling",
+          "amount": 10
+        }
+      ],
+      "taxes": 5
+    }
+  ],
+  "food": [
+    {
+      "observedAtItemTotal": 150,
+      "fees": [
+        {
+          "label": "Delivery",
+          "amount": 30
+        },
+        {
+          "label": "Platform",
+          "amount": 10
+        },
+        {
+          "label": "Packaging",
+          "amount": 10
+        }
+      ],
+      "taxes": 10
+    }
+  ]
+}

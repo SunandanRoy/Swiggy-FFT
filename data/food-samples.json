@@ -1,0 +1,129 @@
+{
+  "capturedAt": null,
+  "_note": "Made-up sample meals with placeholder prices. Not real restaurants or Swiggy listings.",
+  "options": [
+    {
+      "id": "sample-dal-roti",
+      "name": "Dal with 4 rotis",
+      "restaurantId": "sample-a",
+      "restaurantName": "Sample kitchen A",
+      "price": 110,
+      "components": [
+        {
+          "dish": "dal",
+          "qty": 2
+        },
+        {
+          "dish": "roti",
+          "qty": 4
+        }
+      ],
+      "diet": "veg",
+      "allergens": [
+        "gluten"
+      ]
+    },
+    {
+      "id": "sample-rajma-rice",
+      "name": "Rajma rice bowl",
+      "restaurantId": "sample-a",
+      "restaurantName": "Sample kitchen A",
+      "price": 120,
+      "components": [
+        {
+          "dish": "rajma",
+          "qty": 2
+        },
+        {
+          "dish": "rice",
+          "qty": 2
+        }
+      ],
+      "diet": "veg",
+      "allergens": []
+    },
+    {
+      "id": "sample-paneer-roti",
+      "name": "Paneer sabzi with 4 rotis",
+      "restaurantId": "sample-b",
+      "restaurantName": "Sample kitchen B",
+      "price": 160,
+      "components": [
+        {
+          "dish": "paneer sabzi",
+          "qty": 2
+        },
+        {
+          "dish": "roti",
+          "qty": 4
+        }
+      ],
+      "diet": "veg",
+      "allergens": [
+        "milk",
+        "gluten"
+      ]
+    },
+    {
+      "id": "sample-egg-curry-rice",
+      "name": "Egg curry rice",
+      "restaurantId": "sample-b",
+      "restaurantName": "Sample kitchen B",
+      "price": 130,
+      "components": [
+        {
+          "dish": "egg curry",
+          "qty": 1
+        },
+        {
+          "dish": "rice",
+          "qty": 2
+        }
+      ],
+      "diet": "egg",
+      "allergens": [
+        "egg"
+      ]
+    },
+    {
+      "id": "sample-chicken-roti",
+      "name": "Chicken curry with 4 rotis",
+      "restaurantId": "sample-c",
+      "restaurantName": "Sample kitchen C",
+      "price": 190,
+      "components": [
+        {
+          "dish": "chicken curry",
+          "qty": 1
+        },
+        {
+          "dish": "roti",
+          "qty": 4
+        }
+      ],
+      "diet": "nonveg",
+      "allergens": "unknown"
+    },
+    {
+      "id": "sample-double-chicken-roti",
+      "name": "Double chicken curry with 2 rotis",
+      "restaurantId": "sample-c",
+      "restaurantName": "Sample kitchen C",
+      "price": 280,
+      "components": [
+        {
+          "dish": "chicken curry",
+          "qty": 2
+        },
+        {
+          "dish": "roti",
+          "qty": 2
+        }
+      ],
+      "diet": "nonveg",
+      "allergens": [
+        "gluten"
+      ]
+    }
+  ]
+}

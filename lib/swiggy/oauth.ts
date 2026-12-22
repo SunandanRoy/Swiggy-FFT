@@ -1,0 +1,59 @@
+import { createHash, randomBytes } from 'node:crypto';
+
+export const SWIGGY = 'https://mcp.swiggy.com';
+export const REDIRECT_URI = 'http://localhost:3000/api/auth/callback';
+export interface Tokens { accessToken: string; refreshToken: string | null; expiresIn: number }
+
+export function pkce() {
+  const verifier = randomBytes(32).toString('base64url');
+  return { verifier, challenge: createHash('sha256').update(verifier).digest('base64url'), state: randomBytes(16).toString('base64url') };
+}
+
+async function postJson(path: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const res = await fetch(SWIGGY + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store',
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`Swiggy sign-in failed (HTTP ${res.status}).`);
+  return (await res.json()) as Record<string, unknown>;
+}
+
+/** Dynamic client registration (RFC 7591) as a public client: PKCE, no secret. */
+export async function registerClient(): Promise<string> {
+  const r = await postJson('/auth/register', {
+    client_name: 'MacroCFO (local prototype)', redirect_uris: [REDIRECT_URI],
+    grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'], token_endpoint_auth_method: 'none',
+  });
+  if (typeof r.client_id !== 'string') throw new Error('Swiggy did not return a client id.');
+  return r.client_id;
+}
+
+export function authorizeUrl(clientId: string, challenge: string, state: string): string {
+  const u = new URL('/auth/authorize', SWIGGY);
+  u.search = new URLSearchParams({
+    response_type: 'code', client_id: clientId, redirect_uri: REDIRECT_URI, code_challenge: challenge,
+    code_challenge_method: 'S256', state, scope: 'mcp:tools',
+  }).toString();
+  return u.toString();
+}
+
+function toTokens(r: Record<string, unknown>): Tokens {
+  if (typeof r.access_token !== 'string') throw new Error('Swiggy did not return an access token.');
+  return {
+    accessToken: r.access_token,
+    refreshToken: typeof r.refresh_token === 'string' ? r.refresh_token : null,
+    expiresIn: typeof r.expires_in === 'number' ? r.expires_in : 432_000,
+  };
+}
+export const exchangeCode = async (code: string, verifier: string) => toTokens(await postJson('/auth/token', {
+  grant_type: 'authorization_code', code, code_verifier: verifier, redirect_uri: REDIRECT_URI,
+}));
+export const refresh = async (refreshToken: string) => toTokens(await postJson('/auth/token', {
+  grant_type: 'refresh_token', refresh_token: refreshToken,
+}));
+export async function revoke(accessToken: string): Promise<void> {
+  const res = await fetch(`${SWIGGY}/auth/logout`, {
+    method: 'POST', headers: { Authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`Swiggy sign-out failed (HTTP ${res.status}).`);
+}
