@@ -1,13 +1,11 @@
 import brand from '@/data/brand.json';
-/** Uses official artwork only. Until the files are added, the text stands alone. */
+/** Official artwork, compact size from Swiggy's brand guidelines: 24 px logo, 14 px text, 8 px gap and clear space. */
 export function Attribution({ service }: { service: 'food' | 'instamart' }) {
-  const logo: string | null = service === 'food' ? brand.swiggyLogo : brand.instamartLogo;
-  const name = service === 'food' ? 'Swiggy' : 'Instamart';
   return (
-    <p className="flex items-center gap-2 text-xs text-muted">
+    <p className="my-1 flex items-center gap-2 p-2 pl-0 text-sm font-medium text-ink">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {logo && <img src={logo} alt={`${name} logo`} width={20} height={20} />}
-      Powered by {name}
+      <img src={service === 'food' ? brand.swiggyLogo : brand.instamartLogo} alt="" width={24} height={24} className="rounded-[20%]" />
+      Powered by {service === 'food' ? 'Swiggy' : 'Instamart'}
     </p>
   );
 }

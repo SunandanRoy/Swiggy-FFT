@@ -1,16 +1,15 @@
 import { grams, rupees } from '@/lib/format';
-import type { BasketLine, Bill, FoodNight } from '@/lib/types';
+import type { BasketLine, Bill, FoodNight, LiveBill } from '@/lib/types';
 import { Attribution } from './Attribution';
-import { BillTable } from './BillTable';
+import { BillTable, LiveBillTable } from './BillTable';
 import { SourceTag } from './SourceTag';
 
-export function BasketCard({ lines, bill }: { lines: BasketLine[]; bill: Bill }) {
+export function BasketCard({ lines, bill, live }: { lines: BasketLine[]; bill: Bill; live?: LiveBill | null }) {
   const protein = lines.reduce((a, l) => a + l.usableServings * l.item.proteinLow, 0);
   return (
     <section className="card">
-      <div className="flex items-start justify-between gap-2">
-        <h2 className="text-lg font-bold">Instamart basket</h2><Attribution service="instamart" />
-      </div>
+      <h2 className="text-lg font-bold">Instamart basket</h2>
+      <Attribution service="instamart" />
       <ul className="mt-2 divide-y divide-rule">
         {lines.map(({ item, qty, usableServings }) => {
           const left = qty * item.servingsPerPack - usableServings;
@@ -27,12 +26,13 @@ export function BasketCard({ lines, bill }: { lines: BasketLine[]; bill: Bill })
                 {item.allergens.length > 0 && <span>Contains {item.allergens.join(', ')}</span>}
                 {left > 0 && <span className="num">{left} {left === 1 ? 'serving' : 'servings'} not counted</span>}
               </div>
+              {item.listedAs && <p className="mt-1 text-xs text-muted">On Instamart: {item.listedAs}</p>}
               {item.note && <p className="mt-1 text-xs text-muted">{item.note}</p>}
             </li>
           );
         })}
       </ul>
-      <BillTable bill={bill} proteinG={protein} />
+      {live ? <LiveBillTable bill={live} proteinG={protein} /> : <BillTable bill={bill} proteinG={protein} />}
     </section>
   );
 }
@@ -41,9 +41,8 @@ export function FoodNightCard({ night, dayLabel }: { night: FoodNight; dayLabel:
   const { option } = night;
   return (
     <section className="card">
-      <div className="flex items-start justify-between gap-2">
-        <h2 className="text-lg font-bold">{dayLabel} night, Food</h2><Attribution service="food" />
-      </div>
+      <h2 className="text-lg font-bold">{dayLabel} night, Food</h2>
+      <Attribution service="food" />
       <p className="mt-2 font-semibold">{option.name}</p>
       <p className="text-sm text-muted">{option.restaurantName}</p>
       <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">

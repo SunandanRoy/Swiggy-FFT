@@ -24,7 +24,21 @@
       ],
       "source": "estimate",
       "verified": false,
-      "note": "Never microwave an egg in its shell: crack it into a bowl first."
+      "note": "Never microwave an egg in its shell: crack it into a bowl first.",
+      "match": {
+        "query": "eggs",
+        "words": [
+          "egg"
+        ],
+        "exclude": [
+          "quail",
+          "duck"
+        ],
+        "pack": {
+          "amount": 6,
+          "unit": "count"
+        }
+      }
     },
     {
       "id": "roasted-chana-200",
@@ -41,7 +55,21 @@
       "diet": "veg",
       "allergens": [],
       "source": "estimate",
-      "verified": false
+      "verified": false,
+      "match": {
+        "query": "roasted chana",
+        "words": [
+          "roasted",
+          "chana"
+        ],
+        "exclude": [
+          "sattu"
+        ],
+        "pack": {
+          "amount": 200,
+          "unit": "g"
+        }
+      }
     },
     {
       "id": "peanuts-200",
@@ -60,7 +88,22 @@
         "peanut"
       ],
       "source": "estimate",
-      "verified": false
+      "verified": false,
+      "match": {
+        "query": "peanuts",
+        "words": [
+          "peanut"
+        ],
+        "exclude": [
+          "butter",
+          "chikki",
+          "oil"
+        ],
+        "pack": {
+          "amount": 200,
+          "unit": "g"
+        }
+      }
     },
     {
       "id": "curd-400",
@@ -80,7 +123,21 @@
         "milk"
       ],
       "source": "estimate",
-      "verified": false
+      "verified": false,
+      "match": {
+        "query": "curd",
+        "words": [
+          "curd"
+        ],
+        "exclude": [
+          "chilli",
+          "rice"
+        ],
+        "pack": {
+          "amount": 400,
+          "unit": "g"
+        }
+      }
     },
     {
       "id": "toned-milk-500",
@@ -100,7 +157,22 @@
         "milk"
       ],
       "source": "estimate",
-      "verified": false
+      "verified": false,
+      "match": {
+        "query": "toned milk",
+        "words": [
+          "toned",
+          "milk"
+        ],
+        "exclude": [
+          "double",
+          "powder"
+        ],
+        "pack": {
+          "amount": 500,
+          "unit": "ml"
+        }
+      }
     },
     {
       "id": "paneer-200",
@@ -120,7 +192,22 @@
         "milk"
       ],
       "source": "estimate",
-      "verified": false
+      "verified": false,
+      "match": {
+        "query": "paneer",
+        "words": [
+          "paneer"
+        ],
+        "exclude": [
+          "tikka",
+          "masala",
+          "low"
+        ],
+        "pack": {
+          "amount": 200,
+          "unit": "g"
+        }
+      }
     },
     {
       "id": "soya-chunks-200",
@@ -143,7 +230,19 @@
         "soy"
       ],
       "source": "estimate",
-      "verified": false
+      "verified": false,
+      "match": {
+        "query": "soya chunks",
+        "words": [
+          "soya",
+          "chunk"
+        ],
+        "exclude": [],
+        "pack": {
+          "amount": 200,
+          "unit": "g"
+        }
+      }
     },
     {
       "id": "oats-400",
@@ -166,7 +265,22 @@
         "gluten"
       ],
       "source": "estimate",
-      "verified": false
+      "verified": false,
+      "match": {
+        "query": "oats",
+        "words": [
+          "oat"
+        ],
+        "exclude": [
+          "drink",
+          "cookie",
+          "biscuit"
+        ],
+        "pack": {
+          "amount": 400,
+          "unit": "g"
+        }
+      }
     },
     {
       "id": "peanut-butter-340",
@@ -185,7 +299,22 @@
         "peanut"
       ],
       "source": "estimate",
-      "verified": false
+      "verified": false,
+      "match": {
+        "query": "peanut butter",
+        "words": [
+          "peanut",
+          "butter"
+        ],
+        "exclude": [
+          "cookie",
+          "bar"
+        ],
+        "pack": {
+          "amount": 340,
+          "unit": "g"
+        }
+      }
     },
     {
       "id": "sattu-500",
@@ -202,7 +331,20 @@
       "diet": "veg",
       "allergens": [],
       "source": "estimate",
-      "verified": false
+      "verified": false,
+      "match": {
+        "query": "sattu",
+        "words": [
+          "sattu"
+        ],
+        "exclude": [
+          "drink"
+        ],
+        "pack": {
+          "amount": 500,
+          "unit": "g"
+        }
+      }
     }
   ]
 }

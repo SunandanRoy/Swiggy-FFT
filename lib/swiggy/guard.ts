@@ -41,11 +41,18 @@ export interface PricingRequest {
   writeArgs: Record<string, unknown>;
   clearArgs: Record<string, unknown>;
   cartState: (response: unknown) => CartState;
+  /** True only if everything in the cart is something this run asked for. */
+  isOurs: (response: unknown) => boolean;
 }
 
-export function createGuard(callTool: CallTool) {
-  let pricing = false;
+export class PricingError extends Error {
+  override name = 'PricingError';
+}
 
+/** Shared by all requests to this server, so two tabs cannot price at once. */
+let pricing = false;
+
+export function createGuard(callTool: CallTool) {
   return {
     /** Reads only. Cart writes are possible solely through priceCart. */
     async read(service: Service, tool: string, args: Record<string, unknown>): Promise<unknown> {
@@ -67,16 +74,29 @@ export function createGuard(callTool: CallTool) {
             ? 'Your Swiggy cart has items in it. Empty it in the Swiggy app, then try again.'
             : 'Could not confirm that your Swiggy cart is empty, so nothing was changed.');
         }
-        let cleared = false;
-        let result: { written: unknown; cart: unknown };
+        // From here Swiggy may hold our items, even if the write reports a failure.
+        const cleanUp = async (): Promise<boolean> => {
+          try {
+            const now = await callTool(req.service, tools.read, req.readArgs);
+            if (req.cartState(now) === 'empty') return true;
+            if (!req.isOurs(now)) return false; // the user added something meanwhile: leave it alone
+            await callTool(req.service, tools.clear, req.clearArgs);
+            return true;
+          } catch {
+            return false;
+          }
+        };
+        let written: unknown;
+        let cart: unknown;
         try {
-          const written = await callTool(req.service, tools.write, req.writeArgs);
-          result = { written, cart: await callTool(req.service, tools.read, req.readArgs) };
-        } finally {
-          // Even a failed write may have reached Swiggy, and the cart was empty before it.
-          cleared = await callTool(req.service, tools.clear, req.clearArgs).then(() => true, () => false);
+          written = await callTool(req.service, tools.write, req.writeArgs);
+          cart = await callTool(req.service, tools.read, req.readArgs);
+        } catch (e) {
+          const why = e instanceof Error ? e.message : 'Pricing failed.';
+          if (await cleanUp()) throw e;
+          throw new PricingError(`${why} Check your Swiggy cart: MacroCFO may have left items in it.`);
         }
-        return { ...result, cleared };
+        return { written, cart, cleared: await cleanUp() };
       } finally {
         pricing = false;
       }

@@ -40,8 +40,12 @@ export interface CatalogItem {
   source: Source;
   verified: boolean;
   note?: string;
+  /** How to recognise this product in a live search. */
+  match?: { query: string; words: string[]; exclude: string[]; pack: { amount: number; unit: 'g' | 'ml' | 'count' } };
   spinId?: string;
   skuId?: string;
+  /** Live only: the product name and pack size Swiggy returned. */
+  listedAs?: string;
 }
 
 export interface Bill {
@@ -53,6 +57,16 @@ export interface Bill {
   /** ISO time the price was read, or null for placeholders. */
   priceAsOf: string | null;
   mode: BillMode;
+  /** Item prices came from a live search, but fees did not. */
+  liveItemPrices?: boolean;
+}
+
+/** Swiggy's own bill, shown line by line exactly as returned. */
+export interface LiveBill {
+  lines: { label: string; value: string }[];
+  toPay: number;
+  toPayLabel: string;
+  priceAsOf: string;
 }
 
 export interface FoodOption {
@@ -111,3 +125,7 @@ export interface FeeData {
   instamart: FeeObservation[];
   food: FeeObservation[];
 }
+
+export interface LiveAddress { id: string; label: string }
+/** One Swiggy call as shown to the user. Arguments are redacted before they get here. */
+export interface LiveCall { tool: string; args: string; latencyMs: number; status: 'ok' | 'error' }
