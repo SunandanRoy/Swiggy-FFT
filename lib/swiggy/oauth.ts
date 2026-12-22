@@ -1,7 +1,23 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 export const SWIGGY = 'https://mcp.swiggy.com';
-export const REDIRECT_URI = 'http://localhost:3000/api/auth/callback';
+const LOCAL = 'http://localhost:3000';
+/** Where live mode runs. Swiggy decides whether an address may sign people in; it must be HTTPS or localhost. */
+export function appOrigin(value: string | undefined): string {
+  if (!value) return LOCAL;
+  const u = new URL(value);
+  if (u.origin !== LOCAL && u.protocol !== 'https:') throw new Error('APP_ORIGIN must start with https://');
+  return u.origin;
+}
+/** Vercel tells each deployment its own address, so a hosted copy needs no settings. APP_ORIGIN overrides it. */
+export function hostedAt(env: Record<string, string | undefined>): string | undefined {
+  if (env.APP_ORIGIN) return env.APP_ORIGIN;
+  const host = env.VERCEL_ENV === 'production' ? env.VERCEL_PROJECT_PRODUCTION_URL : env.VERCEL_ENV === 'preview' ? env.VERCEL_BRANCH_URL : undefined;
+  return host && `https://${host}`;
+}
+export const ORIGIN = appOrigin(hostedAt(process.env));
+export const IS_LOCAL = ORIGIN === LOCAL;
+export const REDIRECT_URI = `${ORIGIN}/api/auth/callback`;
 export interface Tokens { accessToken: string; refreshToken: string | null; expiresIn: number }
 
 export function pkce() {
@@ -21,7 +37,7 @@ async function postJson(path: string, body: Record<string, unknown>): Promise<Re
 /** Dynamic client registration (RFC 7591) as a public client: PKCE, no secret. */
 export async function registerClient(): Promise<string> {
   const r = await postJson('/auth/register', {
-    client_name: 'MacroCFO (local prototype)', redirect_uris: [REDIRECT_URI],
+    client_name: 'MacroCFO (prototype)', redirect_uris: [REDIRECT_URI],
     grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'], token_endpoint_auth_method: 'none',
   });
   if (typeof r.client_id !== 'string') throw new Error('Swiggy did not return a client id.');

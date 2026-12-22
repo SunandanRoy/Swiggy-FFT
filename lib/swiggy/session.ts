@@ -2,13 +2,13 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { SignedOutError, withSwiggy, type Swiggy } from './client';
 import { GuardError } from './guard';
-import { refresh, type Tokens } from './oauth';
+import { IS_LOCAL, ORIGIN, refresh, type Tokens } from './oauth';
 import { BadRequest } from './ops';
 import type { TraceEntry } from '../types';
 
 export const COOKIE = { access: 'mc_access', refresh: 'mc_refresh', verifier: 'mc_verifier', state: 'mc_state', client: 'mc_client' } as const;
-/** `secure` stays off because this only ever runs on http://localhost. */
-export const cookieOptions = (maxAge: number) => ({ httpOnly: true, sameSite: 'lax' as const, path: '/', maxAge });
+/** `secure` is off only on http://localhost. */
+export const cookieOptions = (maxAge: number) => ({ httpOnly: true, secure: !IS_LOCAL, sameSite: 'lax' as const, path: '/', maxAge });
 
 export async function saveTokens(t: Tokens): Promise<void> {
   const jar = await cookies();
@@ -21,11 +21,13 @@ export async function clearTokens(): Promise<void> {
   jar.delete(COOKIE.refresh);
 }
 
-/** Live mode is for this computer only. Also blocks other sites from reaching the API. */
-export function rejectNonLocal(req: Request): NextResponse | null {
+/** Live mode answers only at ORIGIN. Also blocks other sites from reaching the API. */
+export function rejectOtherOrigin(req: Request): NextResponse | null {
   const origin = req.headers.get('origin');
-  const ok = req.headers.get('host') === 'localhost:3000' && (origin === null || origin === 'http://localhost:3000');
-  return ok ? null : NextResponse.json({ error: 'Live mode only runs on http://localhost:3000.' }, { status: 403 });
+  if (req.headers.get('host') === new URL(ORIGIN).host && (origin === null || origin === ORIGIN)) return null;
+  return NextResponse.json({
+    error: IS_LOCAL ? 'Live prices are not set up for this address. Set APP_ORIGIN to it, then redeploy. Sample data still works here.' : `Live prices only work at ${ORIGIN}. Open the app there.`,
+  }, { status: 403 });
 }
 
 /** Runs `work` signed in. On an expired token, refreshes once, then asks for a new sign-in. */

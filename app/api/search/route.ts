@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server';
 import { isOp, runOp } from '@/lib/swiggy/ops';
-import { handleLive, rejectNonLocal } from '@/lib/swiggy/session';
+import { handleLive, rejectOtherOrigin } from '@/lib/swiggy/session';
+
+/** Swiggy is called one step at a time, which can outlast a host's default limit. */
+export const maxDuration = 60;
 
 /** { op, params }. Reads only: the cart-changing op has its own route. */
 export async function POST(req: Request) {
-  const refused = rejectNonLocal(req);
+  const refused = rejectOtherOrigin(req);
   if (refused) return refused;
   const body = (await req.json().catch(() => null)) as { op?: unknown; params?: Record<string, unknown> } | null;
   const op = body?.op;
