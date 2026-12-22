@@ -15,6 +15,6 @@ export async function GET(req: Request) {
     jar.set(COOKIE.state, state, cookieOptions(600));
     return NextResponse.redirect(authorizeUrl(clientId, challenge, state));
   } catch {
-    return NextResponse.redirect('http://localhost:3000/plan?signin=failed');
+    return NextResponse.redirect('http://localhost:3000/account?signin=failed');
   }
 }

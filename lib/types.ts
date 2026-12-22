@@ -46,6 +46,7 @@ export interface CatalogItem {
   skuId?: string;
   /** Live only: the product name and pack size Swiggy returned. */
   listedAs?: string;
+  imageUrl?: string;
 }
 
 export interface Bill {
@@ -67,6 +68,7 @@ export interface LiveBill {
   toPay: number;
   toPayLabel: string;
   priceAsOf: string;
+  mode: BillMode;
 }
 
 export interface FoodOption {
@@ -81,6 +83,10 @@ export interface FoodOption {
   allergens: Allergen[] | 'unknown';
   source: Source;
   menuItemId?: string;
+  /** How many of the dish this option orders. */
+  quantity: number;
+  unitPrice: number;
+  imageUrl?: string;
 }
 
 export interface BasketLine {
@@ -127,5 +133,59 @@ export interface FeeData {
 }
 
 export interface LiveAddress { id: string; label: string }
-/** One Swiggy call as shown to the user. Arguments are redacted before they get here. */
-export interface LiveCall { tool: string; args: string; latencyMs: number; status: 'ok' | 'error' }
+/** One Swiggy tool call as shown to the user. Arguments are redacted before they get here. */
+export interface TraceEntry {
+  service: string;
+  tool: string;
+  args: string;
+  /** Absent for simulated calls: no latency is ever made up. */
+  latencyMs?: number;
+  status: 'simulated' | 'ok' | 'error';
+}
+
+export interface OrderLine {
+  key: string;
+  name: string;
+  detail?: string;
+  price: number;
+  qty: number;
+  /** Low-end grams for one unit, or null when there is no figure. */
+  proteinG: number | null;
+  spinId?: string;
+  skuId?: string;
+  menuItemId?: string;
+}
+export interface Order {
+  service: 'im' | 'food';
+  restaurantId?: string;
+  restaurantName?: string;
+  lines: OrderLine[];
+}
+
+export interface ProductView {
+  key: string; name: string; pack: string; price: number; mrp: number; imageUrl?: string;
+  spinId: string; skuId: string; proteinG: number | null; allergens: Allergen[]; needs: Equipment[]; maxQty: number;
+}
+export interface DishView {
+  id: string; name: string; price: number; diet: Diet; proteinG: number | null; allergens: Allergen[] | 'unknown';
+  restaurantId: string; restaurantName: string; rating?: string; imageUrl?: string; description?: string;
+  inStock: boolean; bestseller: boolean;
+  /** Has sizes or options, so it has to be added in the Swiggy app. */
+  needsChoice: boolean;
+}
+export interface RestaurantView {
+  id: string; name: string; cuisines: string[]; rating?: number; ratings?: string; costForTwo?: string; area?: string;
+  distanceKm?: number; time?: string; veg: boolean; offer?: string; imageUrl?: string; open: boolean; nextOpen?: string;
+}
+export interface MenuView { restaurant: RestaurantView; sections: { title: string; dishes: DishView[] }[]; page: number; hasMore: boolean }
+export interface CouponView { code: string; title: string; detail: string; applicable: boolean }
+export interface PastOrder {
+  id: string; service: 'im' | 'food'; from: string; items: string; total: number | null; when: string;
+  thisMonth: boolean | null; status: string; active: boolean; cancelled: boolean; fees: number | null;
+}
+export interface TrackView { status: string; eta: string | null; done: boolean; cancelled: boolean; unavailable: boolean; pollSec: number }
+export interface TableView { id: string; name: string; cuisines: string[]; area: string; rating: string; costForTwo: string; distance?: string; offer?: string; imageUrl?: string }
+export interface TableDetail { timings: string; address: string; amenities: string[]; deals: string[]; slots: { day: string; time: string; group: string; free: boolean; deal: string }[] }
+export interface EventView { id: string; name: string; venue: string; area: string; date: string; price: string }
+export interface ShowView { when: string; tickets: { title: string; price: number | null }[] }
+export interface CheckRow { service: string; tool: string; ok: boolean; note: string; shape: string }

@@ -1,8 +1,10 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { SignedOutError, withSwiggy, type Swiggy } from './client';
+import { GuardError } from './guard';
 import { refresh, type Tokens } from './oauth';
-import type { LiveCall } from '../types';
+import { BadRequest } from './ops';
+import type { TraceEntry } from '../types';
 
 export const COOKIE = { access: 'mc_access', refresh: 'mc_refresh', verifier: 'mc_verifier', state: 'mc_state', client: 'mc_client' } as const;
 /** `secure` stays off because this only ever runs on http://localhost. */
@@ -27,10 +29,10 @@ export function rejectNonLocal(req: Request): NextResponse | null {
 }
 
 /** Runs `work` signed in. On an expired token, refreshes once, then asks for a new sign-in. */
-export async function handleLive(work: (s: Swiggy) => Promise<Record<string, unknown>>): Promise<NextResponse> {
+export async function handleLive(work: (s: Swiggy) => Promise<object>): Promise<NextResponse> {
   const jar = await cookies();
-  const trace: LiveCall[] = [];
-  const reply = (body: Record<string, unknown>, status = 200) => NextResponse.json({ ...body, trace }, { status });
+  const trace: TraceEntry[] = [];
+  const reply = (body: object, status = 200) => NextResponse.json({ ...body, trace }, { status });
   try {
     let access = jar.get(COOKIE.access)?.value;
     const refreshToken = jar.get(COOKIE.refresh)?.value;
@@ -54,6 +56,8 @@ export async function handleLive(work: (s: Swiggy) => Promise<Record<string, unk
       await clearTokens();
       return reply({ error: 'Sign in to Swiggy to use live prices.', signedOut: true }, 401);
     }
+    if (e instanceof BadRequest) return reply({ error: e.message }, 400);
+    if (e instanceof GuardError) return reply({ error: e.message }, 409);
     return reply({ error: e instanceof Error ? e.message : 'Swiggy could not be reached.' }, 502);
   }
 }

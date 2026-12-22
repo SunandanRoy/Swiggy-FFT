@@ -8,7 +8,7 @@ const ALLERGENS: [Allergen, string][] = [['milk', 'Milk'], ['peanut', 'Peanut'],
 function Chip({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
   return (
     <button type="button" aria-pressed={on} onClick={onClick}
-      className={`min-h-10 rounded-full border px-3 text-sm font-medium ${on ? 'border-accent bg-accent text-white' : 'border-rule bg-white'}`}>
+      className={`min-h-10 rounded-full border px-3 text-sm font-medium ${on ? 'border-ink bg-ink text-white' : 'border-rule bg-white'}`}>
       {label}
     </button>
   );

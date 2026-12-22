@@ -17,5 +17,5 @@ export async function GET(req: Request) {
   if (code && state && verifier && q.get('state') === state) {
     try { await saveTokens(await exchangeCode(code, verifier)); outcome = 'ok'; } catch { /* reported by the redirect */ }
   }
-  return NextResponse.redirect(`http://localhost:3000/plan?signin=${outcome}`);
+  return NextResponse.redirect(`http://localhost:3000/account?signin=${outcome}`);
 }

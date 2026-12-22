@@ -41,6 +41,8 @@ interface Store extends Saved {
   setMess: (m: Partial<Pick<Saved, 'messText' | 'noMess'>>) => void;
   setManual: (dish: string, grams: number | null) => void;
   clear: () => void;
+  /** True once anything has been saved or changed. */
+  started: boolean;
 }
 const Ctx = createContext<Store | null>(null);
 
@@ -56,7 +58,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const store = useMemo<Store>(() => {
     const mess = parseMess(s.noMess ? '' : s.messText, s.profile.planDays, DISHES, s.manual);
     return {
-      ...s, ready, mess,
+      ...s, ready, mess, started: s.messText !== '' || s.noMess,
       gaps: dayGaps(s.profile.targetG, mess.days.map((d) => d.proteinMid)),
       canPlan: s.noMess || (mess.days.some((d) => d.entered) && !mess.unmatched.length && !mess.unplaced.length),
       setProfile: (p) => setS((o) => {

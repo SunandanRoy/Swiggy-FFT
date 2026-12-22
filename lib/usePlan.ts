@@ -1,35 +1,57 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { createContext, createElement, useContext, useMemo, type ReactNode } from 'react';
 import { foodEveryNightCost, foodExclusion, itemExclusion, solve } from './solver';
-import { basketKey, useLive } from './live';
 import { useStore } from './store';
-import { priceLocalBasket, simAdapter } from './swiggy/adapters';
-import { simulatedTrace } from './trace';
-import type { CatalogItem, FoodOption } from './types';
+import { priceLocalBasket } from './swiggy/adapters';
+import { orderKey, useOp, useSwiggy } from './swiggyContext';
+import type { FoodNight, Order, Plan } from './types';
 
-/** Candidates come through the adapter; the plan re-solves whenever an input changes. */
+export function basketOrder(plan: Plan): Order | null {
+  if (!plan.basket.length) return null;
+  return {
+    service: 'im',
+    lines: plan.basket.map((l) => ({
+      key: l.item.skuId ?? l.item.id, name: l.item.name, detail: l.item.listedAs, price: l.item.price, qty: l.qty,
+      proteinG: (l.usableServings * l.item.proteinLow) / l.qty, spinId: l.item.spinId, skuId: l.item.skuId,
+    })),
+  };
+}
+export function nightOrder({ option: o }: FoodNight): Order {
+  return {
+    service: 'food', restaurantId: o.restaurantId, restaurantName: o.restaurantName,
+    lines: [{ key: o.menuItemId ?? o.id, name: o.name.replace(/ × \d+$/, ''), price: o.unitPrice, qty: o.quantity, proteinG: o.proteinLow / o.quantity, menuItemId: o.menuItemId }],
+  };
+}
+
+function usePlanValue() {
+  const { profile, gaps, canPlan } = useStore();
+  const { mode, addressId, bills, dropped } = useSwiggy();
+  // Equipment, allergies and budget are applied on the device, so changing them needs no new search.
+  const found = useOp('candidates', canPlan ? { addressId, diet: profile.diet, mode } : null);
+  const result = useMemo(() => {
+    if (!found.data) return null;
+    const items = found.data.items.filter((i) => !dropped.includes(i.skuId ?? ''));
+    const food = found.data.food.filter((o) => !dropped.includes(o.menuItemId ?? ''));
+    const priceBasket = (t: number) => ({ ...priceLocalBasket(t), ...(mode === 'live' && { liveItemPrices: true }) });
+    const plan = solve({ profile, gaps, catalog: items, food, priceBasket });
+    const names = new Map<string, string>();
+    for (const i of items) { const why = itemExclusion(i, profile); if (why) names.set(i.name, why); }
+    for (const o of food) { const why = foodExclusion(o, profile); if (why) names.set(o.name.replace(/ × \d+$/, ''), why); }
+    const order = basketOrder(plan);
+    const basketBill = order ? bills[orderKey(order)] ?? null : null;
+    const nights = plan.foodNights.map((n) => ({ night: n, order: nightOrder(n), bill: bills[orderKey(nightOrder(n))] ?? null }));
+    const total = (basketBill?.toPay ?? plan.basketBill?.toPay ?? 0) + nights.reduce((t, n) => t + (n.bill?.toPay ?? n.night.option.bill.toPay), 0);
+    return { plan, order, basketBill, nights, total, excluded: [...names].map(([name, why]) => ({ name, why })), missing: found.data.missing, everyNight: foodEveryNightCost({ profile, gaps, food }) };
+  }, [found.data, profile, gaps, mode, bills, dropped]);
+  return { result, busy: found.busy, error: found.error, retry: found.retry };
+}
+const PlanContext = createContext<ReturnType<typeof usePlanValue> | null>(null);
+/** Shared, so moving between screens does not search Swiggy again. */
+export function PlanProvider({ children }: { children: ReactNode }) {
+  return createElement(PlanContext.Provider, { value: usePlanValue() }, children);
+}
 export function usePlan() {
-  const { profile, gaps } = useStore();
-  const { items: liveItems, bill: liveBill } = useLive();
-  const [sim, setSim] = useState<{ items: CatalogItem[]; food: FoodOption[] } | null>(null);
-  useEffect(() => {
-    let live = true;
-    void Promise.all([simAdapter.searchProducts(''), simAdapter.searchMenu('', false)]).then(([p, m]) => {
-      if (live) setSim({ items: p.map((x) => x.item), food: m.map((x) => x.option) });
-    });
-    return () => { live = false; };
-  }, []);
-  return useMemo(() => {
-    if (!sim) return null;
-    const found = liveItems ? { items: liveItems, food: [] as FoodOption[] } : sim;
-    const priceBasket = (t: number) => ({ ...priceLocalBasket(t), ...(liveItems && { liveItemPrices: true }) });
-    const plan = solve({ profile, gaps, catalog: found.items, food: found.food, priceBasket });
-    const bill = liveItems && liveBill?.key === basketKey(plan.basket) ? liveBill.bill : null;
-    const excluded = [...found.items.map((i) => ({ name: i.name, why: itemExclusion(i, profile) })),
-      ...found.food.map((o) => ({ name: o.name, why: foodExclusion(o, profile) }))]
-      .filter((x): x is { name: string; why: string } => x.why !== null);
-    const usable = found.items.filter((i) => !itemExclusion(i, profile));
-    const food = found.food.filter((o) => !foodExclusion(o, profile));
-    return { plan, liveBill: bill, isLive: liveItems !== null, excluded, everyNight: foodEveryNightCost({ profile, gaps, food: found.food }), trace: simulatedTrace(usable, food, plan) };
-  }, [sim, liveItems, liveBill, profile, gaps]);
+  const p = useContext(PlanContext);
+  if (!p) throw new Error('usePlan needs PlanProvider');
+  return p;
 }

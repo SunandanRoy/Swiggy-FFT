@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { redact, unwrap } from '@/lib/swiggy/client';
-import { cartIsOurs, instamartCartState, matchProduct, parsePack, parseRupees, toAddresses, toLiveBill, unavailableItems } from '@/lib/swiggy/live';
+import { readToolData, redact, shapeOf } from '@/lib/swiggy/protocol';
+import { cartIsOurs, foodCartIsOurs, foodCartState, image, toFoodBill, unavailableDishes, instamartCartState, matchProduct, parsePack, parseRupees, toAddresses, toLiveBill, unavailableItems } from '@/lib/swiggy/live';
 import { authorizeUrl, pkce } from '@/lib/swiggy/oauth';
 import { CATALOG } from '@/lib/swiggy/adapters';
 
@@ -27,6 +27,10 @@ describe('product matching', () => {
     ['another product', product('Paneer Tikka', '200 g', 90)],
     ['a missing id', product('Paneer', '200 g', 90, { spinId: '' })],
   ])('rejects %s', (_n, p) => expect(matchProduct(item('paneer-200'), { products: [p] })).toBeNull());
+  it('does not mistake peanuts for tree nuts', () => {
+    expect(matchProduct(item('peanuts-200'), { products: [product('Raw Peanuts', '200 g', 62)] })).not.toBeNull();
+    expect(matchProduct(item('peanuts-200'), { products: [product('Peanuts and Mixed Nuts', '200 g', 62)] })).toBeNull();
+  });
   it('rejects a name that mentions an allergen the item is not tagged with', () => {
     expect(matchProduct(item('roasted-chana-200'), { products: [product('Roasted Chana with Peanuts', '200 g', 60)] })).toBeNull();
     expect(matchProduct(item('peanut-butter-340'), { products: [product('Creamy Peanut Butter', '340 g', 150)] })).not.toBeNull();
@@ -59,16 +63,50 @@ describe('cart responses', () => {
   });
 });
 
+describe('food cart responses', () => {
+  const cart = (items: object[], extra = {}) => ({ data: { items, item_count: items.length, ...extra }, addressId: 'a' });
+  const want = [{ menu_item_id: '7', quantity: 2 }];
+  it('reads the nested cart', () => {
+    expect([cart([]), cart([{ menu_item_id: 7 }]), {}, { data: {} }].map(foodCartState)).toEqual(['empty', 'not-empty', 'unknown', 'unknown']);
+    expect(foodCartIsOurs(cart([{ menu_item_id: 7, quantity: 2 }]), want)).toBe(true);
+    expect(foodCartIsOurs(cart([{ menu_item_id: 7, quantity: 2 }, { menu_item_id: 8, quantity: 1 }]), want)).toBe(false);
+    expect(unavailableDishes(cart([{ menu_item_id: 7, quantity: 1 }]), want)).toEqual(['7']);
+  });
+  it('shows the bill as returned', () => {
+    const bill = toFoodBill(cart([], { pricing: { item_total: 200, delivery_charge: 30, taxes_and_charges: 12.5, to_pay: 242.5 } }), new Date(0));
+    expect(bill).toMatchObject({ toPay: 242.5, mode: 'LIVE' });
+    expect(bill.lines.map((l) => l.value)).toEqual(['₹200', '₹30', '₹12.5']);
+    expect(() => toFoodBill(cart([]), new Date())).toThrow();
+  });
+});
+
 describe('privacy and protocol', () => {
   it('passes on neither address text nor phone numbers', () => {
     const out = JSON.stringify(toAddresses({ addresses: [{ id: 'a1', addressLine: '12 Secret Road', phoneNumber: '9999999999', addressCategory: 'Home', addressTag: 'Secret name' }] }));
     expect(out).toBe('[{"id":"a1","label":"Home (1)"}]');
   });
   it('hides address ids in the trace', () => expect(redact({ query: 'curd', addressId: 'a1' })).toBe('{"query":"curd","addressId":"[hidden]"}'));
-  it('treats isError and success: false as failures', () => {
-    expect(unwrap({ structuredContent: { success: true, data: 1 } })).toBe(1);
-    expect(() => unwrap({ structuredContent: { success: false, error: { message: 'No' } } })).toThrow('No');
-    expect(() => unwrap({ isError: true, content: [{ type: 'text', text: '{"success":true}' }] })).toThrow();
+  it('reads structuredContent as the data itself, as Swiggy documents', () => {
+    expect(readToolData({ structuredContent: { addresses: [1] }, content: [{ type: 'text', text: 'prose' }] })).toEqual({ addresses: [1] });
+    // get_food_cart and get_restaurant_details really do have a field called data: it must survive.
+    expect(readToolData({ structuredContent: { data: { items: [] }, addressId: 'a' } })).toEqual({ data: { items: [] }, addressId: 'a' });
+  });
+  it('falls back to the JSON envelope in text, keeping its siblings', () => {
+    const text = JSON.stringify({ success: true, data: { restaurants: [1] }, message: 'ok', next: 2 });
+    expect(readToolData({ content: [{ type: 'text', text }] })).toEqual({ next: 2, restaurants: [1] });
+    expect(() => readToolData({ content: [{ type: 'text', text: 'Here are some restaurants' }] })).toThrow();
+  });
+  it('finds failures wherever Swiggy puts them', () => {
+    expect(() => readToolData({ structuredContent: { success: false, error: { message: 'No' } } })).toThrow('No');
+    expect(() => readToolData({ content: [{ type: 'text', text: '{"success":false,"error":{"message":"Nope"}}' }] })).toThrow('Nope');
+    expect(() => readToolData({ isError: true, content: [{ type: 'text', text: '{"success":true}' }] })).toThrow();
+  });
+  it('reports shapes without any values', () => {
+    expect(shapeOf({ phone: '9999999999', a: [{ b: 1 }], '12 Secret Road': true })).toBe('{ phone: string, a: [{ b: number }], (key): boolean }');
+  });
+  it('loads images only from Swiggy', () => {
+    expect(image('https://media-assets.swiggy.com/x.png')).toBeTruthy();
+    expect([image('https://evilswiggy.com/x'), image('http://a.swiggy.com/x'), image('https://evil.test/.swiggy.com/x')]).toEqual([undefined, undefined, undefined]);
   });
   it('builds an S256 authorize link', () => {
     const { challenge, state } = pkce();

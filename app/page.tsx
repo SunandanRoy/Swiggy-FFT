@@ -1,61 +1,50 @@
 'use client';
-import { useRouter } from 'next/navigation';
-import { AllergenChips, EquipmentChips } from '@/components/Chips';
-import { NumberField } from '@/components/NumberField';
-import { MAX_G_PER_KG, MIN_TARGET_G } from '@/lib/protein';
+import Link from 'next/link';
+import { Attribution } from '@/components/Attribution';
+import { BudgetBar } from '@/components/BudgetBar';
+import { Picture, Problem } from '@/components/ui';
+import { gramsUp, rupees } from '@/lib/format';
+import { sum } from '@/lib/protein';
 import { useStore } from '@/lib/store';
-import type { Diet } from '@/lib/types';
+import { usePlan } from '@/lib/usePlan';
 
-const DIETS: [Diet, string][] = [['veg', 'Veg'], ['egg', 'Veg and egg'], ['nonveg', 'Non-veg']];
-export default function Setup() {
-  const { profile: p, targetAuto, setProfile, setTarget, clear } = useStore();
-  const router = useRouter();
+const SHORTCUTS = [
+  ['/food', 'High-protein meals', 'From restaurants near you', 'chicken curry'],
+  ['/instamart', 'Protein groceries', 'Ranked by cost per gram', 'egg'],
+  ['/out', 'Eat out and events', 'That fit what’s left', 'cafe'],
+  ['/orders', 'Track and tally', 'Orders and monthly spend', 'milk'],
+] as const;
+export default function Home() {
+  const { canPlan, gaps, profile } = useStore();
+  const { result, error, retry } = usePlan();
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-extrabold tracking-tight">Close this week’s protein gap for the least money</h1>
-        <p className="mt-1 text-muted">Tell us about you and your room. It stays on this device.</p>
+      <section className="rounded-3xl bg-accent p-5 text-white">
+        {canPlan ? (
+          <>
+            <h1 className="text-3xl font-extrabold leading-tight tracking-tight">{sum(gaps) > 0 ? `${gramsUp(sum(gaps))} of protein to go this week` : 'Your mess covers this week'}</h1>
+            {result && sum(gaps) > 0 && <p className="mt-2 text-lg font-bold">{result.plan.feasible ? `Closed for ${rupees(result.total)}, the cheapest way we found.` : `Best we can do leaves you ${gramsUp(result.plan.shortfallG)} short.`}</p>}
+            <Link href="/plan" className="mt-4 flex h-12 items-center justify-center rounded-xl bg-white text-lg font-extrabold text-accent-ink">See the plan</Link>
+          </>
+        ) : (
+          <>
+            <h1 className="text-3xl font-extrabold leading-tight tracking-tight">Close your protein gap for the least money</h1>
+            <p className="mt-2 text-lg font-bold">Tell us about your mess, room and budget.</p>
+            <Link href="/setup" className="mt-4 flex h-12 items-center justify-center rounded-xl bg-white text-lg font-extrabold text-accent-ink">Get started</Link>
+          </>
+        )}
+      </section>
+      {error && <Problem error={error} retry={retry} />}
+      <BudgetBar spent={profile.spentThisMonth} budget={profile.monthlyBudget} planned={result?.total ?? 0} />
+      <div className="grid grid-cols-2 gap-3">
+        {SHORTCUTS.map(([href, title, text, pic]) => (
+          <Link key={href} href={href} className="card flex flex-col !p-3">
+            <Picture name={pic} className="mb-2 h-20 w-full" /><span className="font-extrabold leading-tight">{title}</span><span className="text-xs text-muted">{text}</span>
+          </Link>
+        ))}
       </div>
-      <section className="card space-y-4">
-        <div className="grid grid-cols-2 gap-3">
-          <NumberField label="Weight" unit="kg" min={30} max={200} value={p.weightKg} onCommit={(weightKg) => setProfile({ weightKg })} />
-          <NumberField label="Daily protein" unit="g" min={MIN_TARGET_G} max={Math.max(MIN_TARGET_G, Math.floor(MAX_G_PER_KG * p.weightKg))}
-            value={p.targetG} onCommit={setTarget} />
-        </div>
-        <p className="text-xs text-muted">
-          {targetAuto ? 'Set from your weight at 0.83 g per kg, the ICMR-NIN allowance for healthy adults.'
-            : <>Your own target. <button type="button" className="font-semibold text-accent underline" onClick={() => setTarget(null)}>Use 0.83 g per kg</button></>}
-        </p>
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold">Diet</legend>
-          <div className="grid grid-cols-3 rounded-lg border border-rule p-1">
-            {DIETS.map(([d, l]) => (
-              <button key={d} type="button" aria-pressed={p.diet === d} onClick={() => setProfile({ diet: d })}
-                className={`min-h-10 rounded-md text-sm font-medium ${p.diet === d ? 'bg-accent text-white' : ''}`}>{l}</button>
-            ))}
-          </div>
-        </fieldset>
-        <AllergenChips />
-      </section>
-      <section className="card space-y-4">
-        <EquipmentChips />
-        <label className="flex min-h-10 items-center justify-between gap-3 text-sm font-semibold">
-          I have a fridge
-          <input type="checkbox" className="size-5 accent-accent" checked={p.hasFridge} onChange={(e) => setProfile({ hasFridge: e.target.checked })} />
-        </label>
-      </section>
-      <section className="card grid grid-cols-2 gap-3">
-        <NumberField label="Monthly budget" unit="₹" min={0} max={100000} value={p.monthlyBudget} onCommit={(monthlyBudget) => setProfile({ monthlyBudget })} />
-        <NumberField label="Spent so far" unit="₹" min={0} max={100000} value={p.spentThisMonth} onCommit={(spentThisMonth) => setProfile({ spentThisMonth })} />
-        <label className="col-span-2 block">
-          <span className="mb-1 block text-sm font-semibold">Days to plan</span>
-          <select className="field" value={p.planDays} onChange={(e) => setProfile({ planDays: Number(e.target.value) })}>
-            {[3, 4, 5, 6, 7].map((n) => <option key={n} value={n}>{n} days</option>)}
-          </select>
-        </label>
-      </section>
-      <button type="button" className="btn" onClick={() => router.push('/mess')}>Continue</button>
-      <button type="button" className="mx-auto block min-h-10 text-sm text-muted underline" onClick={clear}>Clear my data</button>
+      <div className="flex justify-between"><Attribution service="food" /><Attribution service="instamart" /></div>
+      {canPlan && <div className="grid grid-cols-2 gap-2"><Link href="/setup" className="btn-quiet">Edit profile</Link><Link href="/mess" className="btn-quiet">Edit mess menu</Link></div>}
     </>
   );
 }

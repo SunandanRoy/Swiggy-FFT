@@ -9,9 +9,9 @@ export function GapStrip({ days, gaps, targetG }: { days: MessDay[]; gaps: numbe
         {days.map((d, i) => (
           <li key={i} className="grid grid-cols-[2.5rem_1fr_5.75rem] items-center gap-2 text-sm">
             <span className="font-semibold">{d.label}</span>
-            <span className="relative h-5 overflow-hidden rounded bg-amber-100" aria-hidden>
-              <span className="absolute inset-y-0 left-0 bg-accent" style={{ width: `${(d.proteinMid / scale) * 100}%` }} />
-              <span className="absolute inset-y-0 w-0.5 bg-ink" style={{ left: `calc(${(targetG / scale) * 100}% - 2px)` }} />
+            <span className="relative h-5 overflow-hidden rounded bg-tint" aria-hidden>
+              <span className="absolute inset-y-0 left-0 bg-ink" style={{ width: `${(d.proteinMid / scale) * 100}%` }} />
+              <span className="absolute inset-y-0 w-0.5 bg-accent" style={{ left: `calc(${(targetG / scale) * 100}% - 2px)` }} />
             </span>
             <span className={`num text-right font-semibold ${gaps[i] ? 'text-warn' : 'text-ok'}`}>
               {gaps[i] ? `${grams(gaps[i]!)} short` : 'Covered'}

@@ -1,18 +1,27 @@
 /** Every Swiggy MCP call goes through this file. */
 
+/** Anything that orders, pays, books, applies a coupon or edits an address. */
 export const DENIED_TOOLS = [
-  'checkout', 'place_food_order', 'confirm_order', 'get_payment_options',
-  'check_payment_status', 'create_address', 'delete_address', 'apply_food_coupon',
+  'checkout', 'place_food_order', 'confirm_order', 'get_payment_options', 'check_payment_status',
+  'create_address', 'delete_address', 'apply_food_coupon',
+  'book_table', 'create_cart', 'place_event_order', 'create_event_cart',
 ] as const;
 
 export const READ_TOOLS = [
-  'get_addresses', 'search_products', 'get_cart', 'search_menu',
-  'get_food_cart', 'fetch_food_coupons', 'get_food_orders', 'get_orders',
+  // Food
+  'get_addresses', 'search_restaurants', 'get_restaurant_menu', 'search_menu', 'fetch_food_coupons', 'get_food_cart',
+  'get_food_orders', 'get_food_order_details', 'track_food_order', 'get_food_delivery_status',
+  // Instamart
+  'search_products', 'your_go_to_items', 'get_cart', 'get_orders', 'get_delivery_status',
+  // Dineout
+  'search_restaurants_dineout', 'get_restaurant_details', 'get_available_slots',
+  // Scenes
+  'discover_events', 'get_events_collection', 'search_events', 'get_event_details', 'list_event_shows',
 ] as const;
 
 export const CART_WRITE_TOOLS = ['update_cart', 'clear_cart', 'update_food_cart', 'flush_food_cart'] as const;
 
-export type Service = 'im' | 'food';
+export type Service = 'im' | 'food' | 'dineout' | 'scenes';
 export type CallTool = (service: Service, tool: string, args: Record<string, unknown>) => Promise<unknown>;
 /** 'unknown' is treated as not empty: an unfamiliar response never permits a write. */
 export type CartState = 'empty' | 'not-empty' | 'unknown';
@@ -34,7 +43,7 @@ const CART = {
 } as const;
 
 export interface PricingRequest {
-  service: Service;
+  service: 'im' | 'food';
   /** True only after the user accepted "this uses your live cart". */
   consent: boolean;
   readArgs: Record<string, unknown>;
@@ -43,6 +52,8 @@ export interface PricingRequest {
   cartState: (response: unknown) => CartState;
   /** True only if everything in the cart is something this run asked for. */
   isOurs: (response: unknown) => boolean;
+  /** Set only when the user asked to send the order to their Swiggy cart. Return false to clear it after all. */
+  keepIf?: (written: unknown, cart: unknown) => boolean;
 }
 
 export class PricingError extends Error {
@@ -61,9 +72,9 @@ export function createGuard(callTool: CallTool) {
       return callTool(service, tool, args);
     },
 
-    /** Fill an empty cart, read its bill, then clear what this run added. */
-    async priceCart(req: PricingRequest): Promise<{ written: unknown; cart: unknown; cleared: boolean }> {
-      if (req.consent !== true) throw new GuardError('Pricing changes your live cart, so it needs your consent first.');
+    /** Fill an empty cart, read its bill, then clear what this run added (unless the user asked to keep it). */
+    async priceCart(req: PricingRequest): Promise<{ written: unknown; cart: unknown; cleared: boolean; kept: boolean }> {
+      if (req.consent !== true) throw new GuardError('This changes your Swiggy cart, so it needs your consent first.');
       if (pricing) throw new GuardError('Another pricing run is in progress.');
       pricing = true;
       const tools = CART[req.service];
@@ -96,7 +107,8 @@ export function createGuard(callTool: CallTool) {
           if (await cleanUp()) throw e;
           throw new PricingError(`${why} Check your Swiggy cart: MacroCFO may have left items in it.`);
         }
-        return { written, cart, cleared: await cleanUp() };
+        if (req.keepIf?.(written, cart)) return { written, cart, cleared: false, kept: true };
+        return { written, cart, cleared: await cleanUp(), kept: false };
       } finally {
         pricing = false;
       }

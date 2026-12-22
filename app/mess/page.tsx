@@ -32,7 +32,7 @@ export default function Mess() {
   return (
     <>
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight">What is your mess serving?</h1>
+        <h1 className="h1">What is your mess serving?</h1>
         <p className="mt-1 text-muted">One line per meal, dishes separated by commas. Add x2 for two servings.</p>
       </div>
       <section className="card space-y-3">
@@ -78,7 +78,7 @@ export default function Mess() {
                   <li key={d.dish} className="flex items-center justify-between gap-2">
                     <span>{d.dish} <span className="text-muted">({d.unit})</span></span>
                     <span className="num">{grams(d.manual ? manual[d.dish] ?? 0 : d.proteinMid / d.qty)}
-                      {d.manual && <button type="button" className="ml-2 text-accent underline" onClick={() => setManual(d.dish, null)}>Change</button>}
+                      {d.manual && <button type="button" className="ml-2 text-accent-ink underline" onClick={() => setManual(d.dish, null)}>Change</button>}
                     </span>
                   </li>
                 ))}

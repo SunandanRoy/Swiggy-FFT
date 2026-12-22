@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { foodEveryNightCost, foodExclusion, itemExclusion, solve, usableServings, type SolveInput } from '@/lib/solver';
 import { billFromObservations } from '@/lib/bill';
-import { CATALOG, FOOD_OPTIONS, priceLocalBasket } from '@/lib/swiggy/adapters';
+import { CATALOG, priceLocalBasket } from '@/lib/swiggy/adapters';
+import { runOp } from '@/lib/swiggy/ops';
+import { simSwiggy } from '@/lib/swiggy/sim';
 import type { Allergen, Bill, CatalogItem, Diet, Equipment, FoodOption } from '@/lib/types';
 
 const flat = (itemTotal: number): Bill => billFromObservations(itemTotal,
@@ -11,7 +13,7 @@ const item = (o: Partial<CatalogItem> & { id: string }): CatalogItem => ({
   maxPerDay: 1, shelfLifeDays: 30, needs: [], diet: 'veg', allergens: [], source: 'estimate', verified: false, ...o,
 });
 const meal = (o: Partial<FoodOption> & { id: string }, toPay = 150): FoodOption => ({
-  name: o.id, restaurantId: 'r', restaurantName: 'r', price: toPay, proteinLow: 20, diet: 'veg', allergens: [], source: 'estimate',
+  name: o.id, restaurantId: 'r', restaurantName: 'r', price: toPay, unitPrice: toPay, quantity: 1, proteinLow: 20, diet: 'veg', allergens: [], source: 'estimate',
   bill: { itemTotal: toPay, discount: 0, fees: [], taxes: 0, toPay, priceAsOf: null, mode: 'SAMPLE' }, ...o,
 });
 const A = item({ id: 'A', price: 100, servingsPerPack: 5, proteinLow: 12, maxPerDay: 1, shelfLifeDays: 7 });
@@ -20,6 +22,7 @@ const base: SolveInput = {
   profile: { diet: 'nonveg', allergens: [], equipment: ['none'], monthlyBudget: Infinity, spentThisMonth: 0 },
   gaps: [16, 16, 16, 16, 16], catalog: [A, B], food: [], priceBasket: flat,
 };
+const { food: FOOD_OPTIONS } = await runOp('candidates', { swiggy: simSwiggy([]), sim: true, now: new Date() }, { addressId: 'sim-home', diet: 'nonveg' });
 const ids = (p: ReturnType<typeof solve>) => p.basket.map((l) => `${l.item.id}x${l.qty}`);
 
 describe('spec fixture', () => {

@@ -18,9 +18,9 @@ describe('tool lists', () => {
     await expect(createGuard(call).read('food', tool, {})).rejects.toThrow(/blocked/);
     expect(call).not.toHaveBeenCalled();
   });
-  it('covers the whole deny list from the spec', () => {
-    expect([...DENIED_TOOLS].sort()).toEqual(['apply_food_coupon', 'check_payment_status', 'checkout', 'confirm_order',
-      'create_address', 'delete_address', 'get_payment_options', 'place_food_order']);
+  it('covers the deny list from the spec, plus bookings and event orders', () => {
+    expect([...DENIED_TOOLS].sort()).toEqual(['apply_food_coupon', 'book_table', 'check_payment_status', 'checkout', 'confirm_order',
+      'create_address', 'create_cart', 'create_event_cart', 'delete_address', 'get_payment_options', 'place_event_order', 'place_food_order']);
   });
   it('throws on unknown names and allows listed reads', () => {
     expect(() => assertToolAllowed('some_new_tool')).toThrow(/allow list/);
@@ -48,6 +48,12 @@ describe('cart pricing', () => {
     const call = vi.fn().mockResolvedValue({});
     expect((await createGuard(call).priceCart(request())).cleared).toBe(true);
     expect(toolsCalled(call)).toEqual(['get_cart', 'update_cart', 'get_cart', 'get_cart', 'clear_cart']);
+  });
+  it('leaves the cart only when the user asked to keep it and it is right', async () => {
+    const call = vi.fn().mockResolvedValue({});
+    expect(await createGuard(call).priceCart({ ...request(), keepIf: () => true })).toMatchObject({ kept: true, cleared: false });
+    expect(toolsCalled(call)).not.toContain('clear_cart');
+    expect(await createGuard(call).priceCart({ ...request(), keepIf: () => false })).toMatchObject({ kept: false, cleared: true });
   });
   it('clears after a failed write and allows the next run', async () => {
     let fail = true;

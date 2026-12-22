@@ -1,0 +1,375 @@
+{
+ "_note": "Made-up places, orders and events for simulated mode. Not real Swiggy listings or prices.",
+ "restaurants": [
+  {
+   "id": "sample-a",
+   "name": "Sample kitchen A",
+   "cuisines": [
+    "North Indian",
+    "Thali"
+   ],
+   "avgRating": 4.3,
+   "totalRatings": "Sample",
+   "costForTwo": "₹250 for two",
+   "areaName": "Campus road",
+   "distanceKm": 1.2,
+   "deliveryTimeRange": "25-30 mins",
+   "veg": true,
+   "offer": "SAMPLE OFFER",
+   "menu": [
+    [
+     "Student meals",
+     [
+      "dal-roti",
+      "rajma-rice"
+     ]
+    ],
+    [
+     "Dal and curries",
+     [
+      {
+       "name": "Dal Tadka",
+       "price": 90,
+       "isVeg": true,
+       "isBestseller": true,
+       "description": ""
+      },
+      {
+       "name": "Rajma Masala",
+       "price": 95,
+       "isVeg": true,
+       "isBestseller": false,
+       "description": ""
+      },
+      {
+       "name": "Chole",
+       "price": 95,
+       "isVeg": true,
+       "isBestseller": false,
+       "description": ""
+      },
+      {
+       "name": "Mixed Veg",
+       "price": 85,
+       "isVeg": true,
+       "isBestseller": false,
+       "description": ""
+      }
+     ]
+    ],
+    [
+     "Breads and rice",
+     [
+      {
+       "name": "Phulka",
+       "price": 10,
+       "isVeg": true,
+       "isBestseller": false,
+       "description": ""
+      },
+      {
+       "name": "Steamed Rice",
+       "price": 45,
+       "isVeg": true,
+       "isBestseller": false,
+       "description": ""
+      },
+      {
+       "name": "Curd",
+       "price": 30,
+       "isVeg": true,
+       "isBestseller": false,
+       "description": ""
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "sample-b",
+   "name": "Sample kitchen B",
+   "cuisines": [
+    "Home food",
+    "Punjabi"
+   ],
+   "avgRating": 4.1,
+   "totalRatings": "Sample",
+   "costForTwo": "₹300 for two",
+   "areaName": "Market lane",
+   "distanceKm": 2.4,
+   "deliveryTimeRange": "30-35 mins",
+   "veg": false,
+   "menu": [
+    [
+     "Meals",
+     [
+      "paneer-roti",
+      "egg-curry-rice"
+     ]
+    ],
+    [
+     "Curries",
+     [
+      {
+       "name": "Paneer Butter Masala",
+       "price": 150,
+       "isVeg": true,
+       "isBestseller": true,
+       "description": ""
+      },
+      {
+       "name": "Egg Curry",
+       "price": 110,
+       "isVeg": false,
+       "isBestseller": false,
+       "description": ""
+      }
+     ]
+    ],
+    [
+     "Breakfast",
+     [
+      {
+       "name": "Poha",
+       "price": 50,
+       "isVeg": true,
+       "isBestseller": false,
+       "description": ""
+      },
+      {
+       "name": "Idli",
+       "price": 45,
+       "isVeg": true,
+       "isBestseller": false,
+       "description": ""
+      },
+      {
+       "name": "Upma",
+       "price": 50,
+       "isVeg": true,
+       "isBestseller": false,
+       "description": ""
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "sample-c",
+   "name": "Sample kitchen C",
+   "cuisines": [
+    "Mughlai",
+    "Biryani"
+   ],
+   "avgRating": 4.4,
+   "totalRatings": "Sample",
+   "costForTwo": "₹400 for two",
+   "areaName": "Station square",
+   "distanceKm": 3.1,
+   "deliveryTimeRange": "35-40 mins",
+   "veg": false,
+   "offer": "SAMPLE OFFER",
+   "menu": [
+    [
+     "Meals",
+     [
+      "chicken-roti",
+      "double-chicken-roti"
+     ]
+    ],
+    [
+     "Curries",
+     [
+      {
+       "name": "Chicken Curry",
+       "price": 170,
+       "isVeg": false,
+       "isBestseller": true,
+       "description": ""
+      },
+      {
+       "name": "Dal Fry",
+       "price": 90,
+       "isVeg": true,
+       "isBestseller": false,
+       "description": ""
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "sample-d",
+   "name": "Sample kitchen D",
+   "cuisines": [
+    "South Indian"
+   ],
+   "avgRating": 4.0,
+   "totalRatings": "Sample",
+   "costForTwo": "₹200 for two",
+   "areaName": "Hostel gate",
+   "distanceKm": 0.8,
+   "deliveryTimeRange": "20-25 mins",
+   "veg": true,
+   "closed": true,
+   "nextOpenTime": "7:00 am",
+   "menu": [
+    [
+     "Breakfast",
+     [
+      {
+       "name": "Idli",
+       "price": 45,
+       "isVeg": true,
+       "isBestseller": false,
+       "description": ""
+      },
+      {
+       "name": "Upma",
+       "price": 50,
+       "isVeg": true,
+       "isBestseller": false,
+       "description": ""
+      },
+      {
+       "name": "Sambar",
+       "price": 30,
+       "isVeg": true,
+       "isBestseller": false,
+       "description": ""
+      }
+     ]
+    ]
+   ]
+  }
+ ],
+ "coupons": [
+  {
+   "id": "SAMPLE1",
+   "title": "Sample coupon",
+   "subtitle": "Shown to explain the feature. Not a real offer.",
+   "applicable": true
+  },
+  {
+   "id": "SAMPLE2",
+   "title": "Sample coupon for bigger orders",
+   "subtitle": "Not a real offer.",
+   "applicable": false
+  }
+ ],
+ "goTo": [
+  "eggs-6",
+  "curd-400",
+  "roasted-chana-200",
+  "soya-chunks-200"
+ ],
+ "foodOrders": [
+  {
+   "orderId": "sample-f1",
+   "restaurantId": "sample-b",
+   "restaurantName": "Sample kitchen B",
+   "orderedItems": "1 x Egg Curry, 1 x Rice",
+   "total": 205,
+   "status": "On the way",
+   "active": true,
+   "daysAgo": 0
+  },
+  {
+   "orderId": "sample-f2",
+   "restaurantId": "sample-a",
+   "restaurantName": "Sample kitchen A",
+   "orderedItems": "1 x Rajma rice bowl",
+   "total": 180,
+   "status": "Delivered",
+   "active": false,
+   "daysAgo": 4
+  },
+  {
+   "orderId": "sample-f3",
+   "restaurantId": "sample-c",
+   "restaurantName": "Sample kitchen C",
+   "orderedItems": "1 x Chicken Curry",
+   "total": 230,
+   "status": "Delivered",
+   "active": false,
+   "daysAgo": 40
+  }
+ ],
+ "imOrders": [
+  {
+   "orderId": "sample-i1",
+   "items": [
+    [
+     "Eggs, pack of 6",
+     1
+    ],
+    [
+     "Curd 400 g",
+     1
+    ]
+   ],
+   "itemTotal": 105,
+   "deliveryFee": 20,
+   "packagingFee": 10,
+   "status": "Delivered",
+   "daysAgo": 6
+  }
+ ],
+ "tables": [
+  {
+   "id": "sample-t1",
+   "name": "Sample cafe",
+   "cuisine": [
+    "Cafe"
+   ],
+   "area": "City centre",
+   "rating": "4.2",
+   "costForTwo": "₹500 for two",
+   "distance": "2 km",
+   "offer": "Sample table offer"
+  },
+  {
+   "id": "sample-t2",
+   "name": "Sample buffet house",
+   "cuisine": [
+    "North Indian",
+    "Buffet"
+   ],
+   "area": "Main road",
+   "rating": "4.0",
+   "costForTwo": "₹900 for two",
+   "distance": "4 km",
+   "offer": null
+  }
+ ],
+ "events": [
+  {
+   "eventId": "sample-e1",
+   "eventName": "Sample open mic",
+   "venueName": "Sample hall",
+   "area": "City centre",
+   "date": "This Saturday",
+   "price": "₹199 onwards",
+   "chip": "1"
+  },
+  {
+   "eventId": "sample-e2",
+   "eventName": "Sample indie gig",
+   "venueName": "Sample grounds",
+   "area": "Main road",
+   "date": "This Sunday",
+   "price": "₹499 onwards",
+   "chip": "2"
+  }
+ ],
+ "chips": [
+  {
+   "collectionIdentifier": "1",
+   "label": "Comedy"
+  },
+  {
+   "collectionIdentifier": "2",
+   "label": "Music"
+  }
+ ]
+}

@@ -1,11 +1,14 @@
 /** Pure translation between Swiggy's documented responses and MacroCFO. No network here. */
-import type { Allergen, CatalogItem, LiveAddress, LiveBill } from '../types';
+import type { Allergen, BillMode, CatalogItem, LiveAddress, LiveBill } from '../types';
 import type { CartState } from './guard';
 
 type Obj = Record<string, unknown>;
-const obj = (v: unknown): Obj => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Obj) : {});
-const arr = (v: unknown): Obj[] => (Array.isArray(v) ? v.map(obj) : []);
-const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+export const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+/** Only Swiggy's own image hosts are ever loaded. */
+export const image = (v: unknown): string | undefined => (/^https:\/\/([\w-]+\.)+swiggy\.com\//.test(str(v)) ? str(v) : undefined);
+export const obj = (v: unknown): Obj => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Obj) : {});
+export const arr = (v: unknown): Obj[] => (Array.isArray(v) ? v.map(obj) : []);
+export const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 
 /** Turns "200 g", "1 pack (200 g)" or "6 pieces" into one amount; null if unclear or a multipack. */
 export function parsePack(text: string): { amount: number; unit: 'g' | 'ml' | 'count' } | null {
@@ -27,38 +30,55 @@ export function parsePack(text: string): { amount: number; unit: 'g' | 'ml' | 'c
 /** A name that mentions one of these must already carry the matching allergen tag. */
 const ALLERGEN_WORDS: [RegExp, Allergen][] = [
   [/milk|curd|paneer|cheese|butter(?!\s*milk)|ghee|whey|cream/, 'milk'], [/peanut|groundnut/, 'peanut'], [/soy/, 'soy'],
-  [/wheat|barley|oat|multigrain|atta/, 'gluten'], [/\begg/, 'egg'], [/fish|prawn/, 'fish'], [/almond|cashew|walnut|pista|hazelnut|nuts\b/, 'treenut'],
+  [/wheat|barley|oat|multigrain|atta/, 'gluten'], [/\begg/, 'egg'], [/fish|prawn/, 'fish'], [/almond|cashew|walnut|pista|hazelnut|\bnuts\b/, 'treenut'],
 ];
 /** Variants whose recipe, and so protein or allergens, may differ from the plain product. */
 const VARIANT = /protein|mix|flavou?r|chocolate|masala|combo|muesli|vegan|cookie|bar\b/;
 
-/** Cheapest in-stock variation that is plainly this catalogue item. No confident match returns null. */
-export function matchProduct(item: CatalogItem, data: unknown): CatalogItem | null {
+/** True when a product name is plainly this catalogue item and hides no untagged allergen. */
+export function nameMatches(item: CatalogItem, productName: string): boolean {
   const rule = item.match;
-  if (!rule) return null;
-  let best: CatalogItem | null = null;
-  for (const p of arr(obj(data).products)) {
-    if (p.inStock === false || p.isAvail === false) continue;
-    for (const v of arr(p.variations)) {
-      const spinId = str(v.spinId);
-      const skuId = str(v.skuId);
-      const price = obj(v.price).offerPrice;
-      const title = str(v.displayName) || str(p.displayName);
-      const name = `${str(p.displayName)} ${str(v.displayName)}`.toLowerCase();
-      const quantity = str(v.quantityDescription);
-      const pack = parsePack(quantity);
-      if (!spinId || !skuId || v.isInStockAndAvailable !== true) continue;
-      if (typeof price !== 'number' || price <= 0) continue;
-      if (!pack || pack.unit !== rule.pack.unit || pack.amount !== rule.pack.amount) continue;
-      if (!rule.words.every((w) => name.includes(w)) || rule.exclude.some((w) => name.includes(w)) || VARIANT.test(name)) continue;
-      // "Creamy peanut butter" is not dairy.
-      const scan = name.includes('peanut') ? name.replace(/butter|creamy/g, '') : name;
-      if (ALLERGEN_WORDS.some(([re, a]) => re.test(scan) && !item.allergens.includes(a))) continue;
-      if (typeof v.maxQuantity === 'number' && v.maxQuantity < 2) continue; // the solver may ask for 2
-      if (!best || price < best.price) best = { ...item, price, spinId, skuId, listedAs: `${title}, ${quantity}` };
-    }
+  const name = productName.toLowerCase();
+  if (!rule || !rule.words.every((w) => name.includes(w)) || rule.exclude.some((w) => name.includes(w)) || VARIANT.test(name)) return false;
+  return allergensInName(name).every((a) => item.allergens.includes(a));
+}
+
+export function allergensInName(productName: string): Allergen[] {
+  const name = productName.toLowerCase();
+  // "Creamy peanut butter" is not dairy.
+  const scan = name.includes('peanut') ? name.replace(/butter|creamy/g, '') : name;
+  return ALLERGEN_WORDS.filter(([re]) => re.test(scan)).map(([, a]) => a);
+}
+
+export interface Variation { name: string; pack: string; price: number; mrp: number; spinId: string; skuId: string; maxQty: number; imageUrl?: string }
+
+/** Every variation that can be bought now, with the ids Swiggy returned. */
+export function variations(data: unknown): Variation[] {
+  return arr(obj(data).products).filter((p) => p.inStock !== false && p.isAvail !== false).flatMap((p) => arr(p.variations).flatMap((v) => {
+    const price = obj(v.price);
+    const offer = num(price.offerPrice);
+    if (!str(v.spinId) || !str(v.skuId) || v.isInStockAndAvailable !== true || !offer || offer <= 0) return [];
+    const name = str(v.displayName) || str(p.displayName);
+    return [{
+      // Both names are checked for allergens, so both are kept when they differ.
+      name: name.includes(str(p.displayName)) ? name : `${str(p.displayName)} ${name}`,
+      pack: str(v.quantityDescription), price: offer, mrp: num(price.mrp) ?? offer,
+      spinId: str(v.spinId), skuId: str(v.skuId), maxQty: num(v.maxQuantity) ?? 5, imageUrl: image(v.imageUrl),
+    }];
+  }));
+}
+
+/** Cheapest in-stock variation that is plainly this catalogue item in this pack size. Otherwise null. */
+export function matchProduct(item: CatalogItem, data: unknown): CatalogItem | null {
+  const want = item.match?.pack;
+  let best: Variation | null = null;
+  for (const v of variations(data)) {
+    const pack = parsePack(v.pack);
+    if (!want || !pack || pack.unit !== want.unit || pack.amount !== want.amount) continue;
+    if (v.maxQty < 2 || !nameMatches(item, v.name)) continue; // the solver may ask for 2
+    if (!best || v.price < best.price) best = v;
   }
-  return best;
+  return best && { ...item, price: best.price, spinId: best.spinId, skuId: best.skuId, listedAs: best.name.includes(best.pack) ? best.name : `${best.name}, ${best.pack}`, imageUrl: best.imageUrl };
 }
 
 /** Only an id and a short tag leave the server: never the address line or phone number. */
@@ -105,13 +125,46 @@ export function parseRupees(value: unknown): number | null {
   return m ? Number(m[1]!.replace(/,/g, '')) : null;
 }
 
-export function toLiveBill(cart: unknown, now: Date): LiveBill {
+export function toLiveBill(cart: unknown, now: Date, mode: BillMode = 'LIVE'): LiveBill {
   const bill = obj(obj(cart).billBreakdown);
   const pay = obj(bill.toPay);
   const toPay = parseRupees(pay.value);
   if (toPay === null) throw new Error('Swiggy returned a bill total in a format MacroCFO does not recognise.');
   return {
     lines: arr(bill.lineItems).map((l) => ({ label: str(l.label), value: str(l.value) })),
-    toPay, toPayLabel: str(pay.label) || 'To pay', priceAsOf: now.toISOString(),
+    toPay, toPayLabel: str(pay.label) || 'To pay', priceAsOf: now.toISOString(), mode,
+  };
+}
+
+/** get_food_cart nests the cart one level down, under `data`. */
+const foodCart = (data: unknown): Obj => obj(obj(data).data);
+
+export function foodCartState(data: unknown): CartState {
+  const cart = foodCart(data);
+  if (arr(cart.items).length || (num(cart.item_count) ?? 0) > 0) return 'not-empty';
+  return Array.isArray(cart.items) || cart.item_count === 0 ? 'empty' : 'unknown';
+}
+export interface FoodRequestLine { menu_item_id: string; quantity: number }
+export function foodCartIsOurs(data: unknown, wanted: FoodRequestLine[]): boolean {
+  const items = arr(foodCart(data).items);
+  return items.length > 0 && items.every((i) => wanted.some((w) => w.menu_item_id === String(i.menu_item_id) && (num(i.quantity) ?? Infinity) <= w.quantity));
+}
+export function unavailableDishes(data: unknown, wanted: FoodRequestLine[]): string[] {
+  const items = arr(foodCart(data).items);
+  return wanted.filter((w) => {
+    const got = items.find((i) => String(i.menu_item_id) === w.menu_item_id);
+    return !got || got.quantity !== w.quantity || got.in_stock === false;
+  }).map((w) => w.menu_item_id);
+}
+export function toFoodBill(data: unknown, now: Date, mode: BillMode = 'LIVE'): LiveBill {
+  const pricing = obj(foodCart(data).pricing);
+  const toPay = num(pricing.to_pay);
+  if (toPay === undefined) throw new Error('Swiggy returned a bill total in a format MacroCFO does not recognise.');
+  const discount = num(obj(foodCart(data).offers).coupon_discount) ?? 0;
+  const line = (label: string, v: unknown) => (num(v) === undefined ? [] : [{ label, value: `₹${num(v)}` }]);
+  return {
+    lines: [...line('Item total', pricing.item_total), ...line('Delivery fee', pricing.delivery_charge), ...line('Taxes and charges', pricing.taxes_and_charges),
+      ...(discount > 0 ? [{ label: 'Coupon discount', value: `−₹${discount}` }] : [])],
+    toPay, toPayLabel: 'To pay', priceAsOf: now.toISOString(), mode,
   };
 }
